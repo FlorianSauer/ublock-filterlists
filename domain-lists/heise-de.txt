@@ -2,130 +2,77 @@
 ! Description: Hide heise+ paywall teasers, self-promo, affiliate best lists, and unwanted modules on heise.de
 ! Homepage: https://github.com/FlorianSauer/ublock-filterlists
 ! Expires: 2 days
-! Version: 20261118152122
-! Last modified: 2026-11-18
+! Version: 20261128145356
+! Last modified: 2026-11-28
 ! Licence: MIT
-!
-! Anchor policy: data-* attributes, href paths, ARIA roles, asset file
-! names. Text anchors only where the site offers no structural hook
-! (heise.de is German-only, its editorial labels are not localized).
-
-! ---------- heise+ / paywall teasers ----------
-! Badge asset file name, covers light and negative variants. The page
-! article (class article-layout) itself embeds an inline plus teaser,
-! so the plain article:has() also matched the whole page body (news
-! page 2026-11-18: 1056x3987 incl. h1 and article-content, page
-! rendered empty); :not(.article-layout) leaves the page article alone
-! and still hides the teaser card (same day, 1 match, 594x90):
+! removes heise+ paywall teaser cards
 heise.de##article:has(img[src*="heise_plus"]):not(.article-layout)
-
-! ---------- Self-promo / marketing modules ----------
-! Every marketing module carries the "Eigenwerbung" label, the
-! attribute alone is enough and survives label renames:
+! removes self-promo marketing modules
 heise.de##div[data-component="MarketingTeaserModule"]
-! Event / webinar / workshop promos (promo chip inside the teaser):
+! removes event, webinar and workshop promos
 heise.de##a[data-component="TeaserLinkContainer"]:has(span:has-text(heise-Angebot))
+! removes newsletter modules
 heise.de##div[data-component="NewsletterModule"]
+! removes price comparison modules
 heise.de##div[data-component="PreisvergleichModule"]
+! removes the heise jobs module
 heise.de##div[data-module-name="HeiseJobsModule"]
+! removes heise academy promos
 heise.de##div[data-component="TeasersModule"]:has(article[data-component="TeaserContainer"] a[href*="heise-academy.de"])
-
-! ---------- Series teasers ----------
-! Series name in the kicker component (a brand name, never localized):
+! removes TGIQF series teasers
 heise.de##article[data-component="TeaserContainer"]:has([data-component="TeaserKicker"]:has-text(TGIQF))
-heise.de##article[data-component="TeaserContainer"]:has([data-component="TeaserKicker"]:has-text(heiseshow))
+! removes heiseShow series teasers
+heise.de##article[data-component="TeaserContainer"]:has([data-component="TeaserKicker"]:has-text(heiseshow)), article[data-component="TeaserContainer"]:has([data-component="TeaserHeadline"]:has-text(/#heiseshow/i))
+! removes c't 3003 series teasers
 heise.de##article[data-component="TeaserContainer"]:has([data-component="TeaserKicker"]:has-text(3003))
-
-! ---------- External content ----------
-! Consent boxes ("Empfohlener redaktioneller Inhalt / Mit Ihrer
-! Zustimmung…"): the opt-in widget carries an accept button. Provider
-! agnostic (measured: Podigee, "Preisvergleichinternetservices") and
-! robust against the data-component attribute, which varies per
-! template (news pages omit it). Video tiles stay: they are
-! figure/img without any button:
+! removes external content consent boxes
 heise.de##a-opt-in:has(button)
-! Podigee leftovers without a consent form (stealth player footer):
+! removes Podigee stealth players
 heise.de##a-opt-in[type*="Podigee"]
-
-! ---------- Podcast bars ----------
-! Four self-promo podcast rows on the front page:
+! removes the podcast promo bars
 heise.de##div[data-component="PodcastModule"]
-
-! ---------- heise+ / subscription promos ----------
-! Nav button "heise+ entdecken" and Abo link (affiliate):
+! removes the heise+ abo links
 heise.de##a[href*="/plus/abo"]
+! removes the heise+ nav button
 heise.de##a[href="/plus"]
-! Sticky action bar at the bottom ("1 Jahr mit 50 % Rabatt"), floats at the
-! bottom edge (a-sticky-footer, 1104x106, z-index 5999996; 2026-11-15, 1).
-! Anchored on the tag alone so variants without data-component still match:
+! removes the sticky subscription bar
 heise.de##a-sticky-footer
-! "beliebt bei Abonnenten" (plus-only content; now empty because the
-! plus teasers are hidden): the box itself, and on the front page the
-! whole column in the 3-column group (flex: 1 keeps its 336px even when
-! the box is empty; measured 1 of 3 columns, 2026-11-16). Source text is
-! lowercase "beliebt" — the anchor is a case-insensitive regex, the
-! plain string form misses (measured 0 vs. 1):
+! removes the "beliebt bei Abonnenten" box
 heise.de##a-collapse[data-component="Box"]:has(header:has-text(/beliebt\s+bei\s+abonnenten/i))
+! removes the "beliebt bei Abonnenten" column
 heise.de##a-collapse-group > div:has(header:has-text(/beliebt\s+bei\s+abonnenten/i))
-
-! ---------- Best lists (affiliate articles) ----------
+! removes best-list teaser articles
 heise.de##article:has(a[href*="/bestenlisten/"])
+! removes best-list teaser modules
 heise.de##div[data-component="TeasersModule"]:has(a[href*="/bestenlisten/"])
-! Optional: the tab in the topic strip
-!heise.de##li:has(a[href*="/bestenlisten/"])
-
-! ---------- Other unwanted modules ----------
-! Video module ("Aktuelle Videos"):
+! removes the video module
 heise.de##div[data-component="TeasersModule"]:has([data-component="ModuleHeader"]:has-text(Aktuelle Videos))
-! English news module (identified by data-content-id, no text anchor):
+! removes the English news module
 heise.de##div[data-module-name="TeasersModule"][data-content-id="4624608"]
-! Telepolis:
+! removes the Telepolis module
 heise.de##div[data-component="TeasersModule"]:has([data-component="ModuleHeader"]:has-text(Telepolis))
-! c't NerdWord podcast bar (BackgroundContainer):
+! removes the NerdWord podcast bar
 heise.de##div[data-component="BackgroundContainer"]:has-text(NerdWord)
-! c't NerdWord puzzle module ("Welches nerdige Lösungswort suchen wir
-! heute? Sie haben sechs Versuche.", HeroModule with h2 heading). The
-! podcast rule above misses it (measured: 0 puzzle texts inside
-! BackgroundContainer); 2026-11-16, 1:
+! removes the NerdWord puzzle module
 heise.de##div[data-module-name="HeroModule"]:has(h2:has-text(/nerdword/i))
-
-! ---------- Article-page extras ----------
-! "Lesen Sie auch" recommendation box (measured on an article page,
-! the box carries its own data-component):
+! removes the "Lesen Sie auch" recommendation box
 heise.de##div[data-component="RecommendationBox"]
-! Newsletter signup box in the article sidebar. This variant carries
-! no data-* (which is why the NewsletterModule rule misses it);
-! anchored on the form action path two levels down:
+! removes the article newsletter signup box
 heise.de##aside:has(> div > form[action*="/newsletter/"])
-! Newsletter promo banner ("markenbanner" placements, image link to
-! /newsletter/anmeldung.html?id=…). Hides the wrapper block, not just
-! the link (footer links to the newsletter page stay untouched);
-! measured structure: div > figure > a:
+! removes newsletter promo banners
 heise.de##div:has(> figure > a[href*="/newsletter/anmeldung"])
-! Branding banner family: image link wrapped in figure.branding, e.g.
-! the pro.heise.de/security/ campaign box at the article end
-! (2026-11-16, 1). Anchored on the wrapper class because the campaign
-! URL (LPID=…) changes per campaign while the structure stays:
+! removes branding campaign banners
 heise.de##div:has(> figure.branding)
-! Translation notice ("This article is also available in English"):
-! details notice with a semantic dismiss action; matches both
-! language directions (hide-en-pointer / hide-de-pointer):
+! removes the translation notice
 heise.de##details:has(button[data-action*="pointer"])
-
-! ---------- Advertising ----------
-! Classic ad modules (measured on a topic page: 4 NewAdModule +
-! 5 AdModule instances, grey placeholders inside):
+! removes ad boxes (two module variants)
 heise.de##[data-component="NewAdModule"]
 heise.de##[data-module-name="AdModule"]
-! Ad tiles scattered through teaser grids ("graue Dosen"): the empty
-! placeholder surface. Anchored on the placeholder class pair (light +
-! dark mode variant of the same design token — not a hash, it changes
-! only with the design system); the wrapper collapses to 0 height:
+! removes grey ad tiles in teaser grids
 heise.de##div[class*="bg-heiseblau-100"][class*="bg-gray-900"]
-! Empty grey ad band at page end (ad-desktop-group-2 shell, 1104x294;
-!   2026-11-15, 1) and the bare slot shells (ad-desktop/ad-mobile-group,
-!   2026-11-15, 3):
+! removes the empty grey ad band at page end
 heise.de##div[class*="a-layout--bg-grey"]:has([class*="ad-desktop-group"], [class*="ad-mobile-group"])
+! removes bare ad slot shells
 heise.de##div[class*="ad-desktop-group"], div[class*="ad-mobile-group"]
-! Sidebar "Anzeige" placeholder box (grey img-ad shell, 336x283; 2026-11-15, 1)
+! removes the sidebar "Anzeige" placeholder box
 heise.de##aside[class*="img-ad"]
